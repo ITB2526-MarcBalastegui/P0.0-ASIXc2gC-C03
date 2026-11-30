@@ -1,5 +1,7 @@
 # F-N01 – Servidor FTP
 
+[⬅ Tornar a l'índex](../README.md)
+
 F-N01 és el servidor FTP de la infraestructura. És a la DMZ perquè és un servei pensat per ser accessible des de fora. Està en una màquina pròpia, separada del servidor web, perquè l'FTP envia usuaris i contrasenyes sense xifrar i és un dels serveis més atacats: si quedés compromès, W-N01 no se'n veuria afectat. Surt a Internet a través de R-N01.
 
 ## 1. Creació de la màquina
