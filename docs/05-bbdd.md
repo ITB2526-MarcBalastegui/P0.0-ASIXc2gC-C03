@@ -14,14 +14,13 @@ La màquina s'ha creat a IsardVDI a partir de la plantilla **Ubuntu Server 24.04
 
 ### Adaptadors de xarxa
 
-A B-N01 se li han afegit dos adaptadors: un de temporal per poder instal·lar paquets i un altre per a la xarxa interna del projecte.
+B-N01 té un sol adaptador, a la xarxa interna del projecte.
 
 | Adaptador | Xarxa d'Isard | MAC | Interfície | Ús |
 |---|---|---|---|---|
-| 1 | Default | 52:54:00:66:d1:fe | `enp1s0` | **Temporal.** Sortida a Internet per instal·lar els serveis mentre es configura la resta d'infraestructura. Rep la IP per DHCP |
-| 2 | ASIXC2-ITB14 | 52:54:00:2e:09:dd | `enp2s0` | Intranet. IP fixa 10.3.2.10/24, amb gateway el router R-N01 (10.3.2.1) |
+| 1 | ASIXC2-ITB14 | 52:54:00:2e:09:dd | `enp1s0` | Intranet. IP fixa 10.3.2.10/24, amb gateway el router R-N01 (10.3.2.1) |
 
-S'han apuntat les adreces MAC perquè dins del sistema les interfícies es diuen `enp1s0`, `enp2s0`, etc. Comparant les MAC és la manera segura de saber quina interfície correspon a cada xarxa abans de configurar les IPs.
+Al principi, la màquina també tenia la interfície **Default** d'Isard (MAC `52:54:00:66:d1:fe`), per poder instal·lar MySQL i els paquets mentre el router encara no funcionava. Quan R-N01 va estar operatiu, es va treure: la Intranet ha de sortir a Internet a través del router, i si no, el trànsit no passaria pel NAT ni pel tallafocs. En treure-la, la ITB14 va passar de dir-se `enp2s0` a `enp1s0`. Per això s'apunten les adreces MAC: és la manera segura de saber quina interfície correspon a cada xarxa.
 
 
 ![Isard Xarxa](img/bbdd/01-hardware-isard.png)
@@ -81,7 +80,7 @@ sudo systemctl enable --now ssh
 
 ### 2.4 Configuració de xarxa (netplan)
 
-**Què fa.** Assigna a cada interfície la seva xarxa: la Default obté IP per DHCP d'Isard i serveix de sortida temporal a Internet, mentre que la interfície de la Intranet (ITB14) rep una IP fixa. El gateway és la IP del router R-N01 a la Intranet (`10.3.2.1`) i el DNS és `10.3.2.20`.
+**Què fa.** Assigna a la interfície de la Intranet (ITB14) la IP fixa `10.3.2.10/24`. El gateway és la IP del router R-N01 a la Intranet (`10.3.2.1`), de manera que tota la sortida passa pel router, i el DNS és D-N01 (`10.3.2.20`).
 
 **Configuració.** Fitxer `/etc/netplan/50-cloud-init.yaml`.
 
@@ -90,8 +89,6 @@ network:
   version: 2
   ethernets:
     enp1s0:
-      dhcp4: true
-    enp2s0:
       dhcp4: false
       addresses: [10.3.2.10/24]
       routes:
@@ -113,16 +110,17 @@ sudo netplan apply
 
 *Fitxer de configuració de netplan editat amb nano.*
 
-**Comprovació.** La interfície `enp2s0` ha de mostrar la IP `10.3.2.10/24`, i la `enp1s0` la IP rebuda per DHCP de la xarxa Default.
+**Comprovació.** L'única interfície, `enp1s0`, ha de mostrar la IP `10.3.2.10/24`, i la ruta per defecte ha d'anar pel router.
 
 ```bash
 ip -br a
+ip route
 ```
 
 
 ![Fig06](img/bbdd/03-ip-br-a.png)
 
-*Sortida d'`ip -br a`: `enp1s0` amb IP per DHCP i `enp2s0` amb 10.3.2.10/24.*
+*Sortida d'`ip -br a` i `ip route`: `enp1s0` amb 10.3.2.10/24 i la ruta per defecte via 10.3.2.1.*
 
 ### 2.5 Comprovació
 
@@ -483,66 +481,64 @@ mysql -h 10.3.2.10 -u appweb -pappweb121 equipaments -e "SELECT COUNT(*) FROM eq
 *Estat del firewall amb `ufw status verbose`.*
 
 ### 3.10 Correcció i optimització de la taula
- 
+
 Un cop l'aplicació web va començar a consumir les dades, es van detectar i resoldre dues qüestions a la taula `equipaments_educacio`. Aquestes ordres s'executen amb l'usuari `bchecker`, ja que `appweb` no té permisos d'escriptura.
- 
+
 #### Correcció del BOM al camp `register_id` (UPDATE)
- 
+
 **Què passa.** Al fer clic sobre el primer equipament del llistat, la pàgina de detall no s'obria. L'adreça mostrava `id=%EF%BB%BF99400695180`: els bytes `EF BB BF` són un **BOM** (*byte order mark*), un caràcter invisible que s'havia enganxat al principi del `register_id` de la primera fila. Probablement procedeix del fitxer original en UTF-16, que començava amb un BOM que la conversió a UTF-8 va conservar. És la mateixa mena d'incidència que la dels codis postals: no es veu a simple vista, però fa que el valor no coincideixi amb el que s'espera.
- 
+
 **Detecció.** Es busquen els `register_id` que no siguin únicament dígits:
- 
+
 ```sql
 SELECT id, register_id, HEX(LEFT(register_id, 3)) AS inici
 FROM equipaments_educacio
 WHERE register_id NOT REGEXP '^[0-9]+$';
 ```
- 
+
 **Correcció.** S'elimina el BOM només de les files afectades:
- 
+
 ```sql
 UPDATE equipaments_educacio
 SET register_id = REPLACE(register_id, UNHEX('EFBBBF'), '')
 WHERE register_id LIKE CONCAT(UNHEX('EFBBBF'), '%');
 ```
- 
+
 **Comprovació.** Tornant a executar la consulta de detecció, no ha de retornar cap fila, i el comptatge d'identificadors incorrectes ha de ser 0:
- 
+
 ```sql
 SELECT COUNT(*) AS incorrectes
 FROM equipaments_educacio
 WHERE register_id NOT REGEXP '^[0-9]+$';
 ```
- 
-<!-- TODO: afegir la captura i descomentar la línia següent -->
+
 ![Fig25](img/bbdd/update-bom.png)
- 
+
 *Detecció i correcció del BOM al camp register_id.*
- 
+
 #### Índexs per accelerar les consultes (ALTER TABLE)
- 
+
 **Què fa.** L'aplicació agrupa els resultats per equipament i filtra per districte i per nivell educatiu. Per agilitzar aquestes operacions s'afegeixen índexs sobre les columnes implicades. Amb 2710 files l'efecte no és gran, però és la pràctica correcta i deixa la taula preparada per a més dades.
- 
+
 | Índex | Columna | Per a què serveix |
 |---|---|---|
 | `idx_register` | `register_id` | Agrupar per equipament i obrir la fitxa de detall |
 | `idx_district` | `addresses_district_name` | Filtre per districte |
 | `idx_filter` | `secondary_filters_name` | Filtre per nivell educatiu |
- 
+
 **Configuració.**
- 
+
 ```sql
 ALTER TABLE equipaments_educacio
   ADD INDEX idx_register (register_id),
   ADD INDEX idx_district (addresses_district_name),
   ADD INDEX idx_filter (secondary_filters_name);
 ```
- 
+
 **Comprovació.**
- 
+
 ```sql
 SHOW INDEX FROM equipaments_educacio;
 ```
- 
-Han d'aparèixer els tres índexs nous, a més de la clau primària. Cal tenir en compte que la cerca per text de l'aplicació (`LIKE '%text%'`) no aprofita aquests índexs, perquè el patró comença amb un comodí; per això l'optimització beneficia els filtres i l'agrupació, no el cercador.
 
+Han d'aparèixer els tres índexs nous, a més de la clau primària. Cal tenir en compte que la cerca per text de l'aplicació (`LIKE '%text%'`) no aprofita aquests índexs, perquè el patró comença amb un comodí; per això l'optimització beneficia els filtres i l'agrupació, no el cercador.
