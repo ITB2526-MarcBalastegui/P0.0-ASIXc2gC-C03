@@ -1,5 +1,7 @@
 # Bateria de proves
 
+[⬅ Tornar a l'índex](../README.md)
+
 Aquest document recull les proves que validen la infraestructura de principi a fi: que cada servei funciona, que les xarxes es comuniquen només com estableix el disseny, i que el sistema respon amb un rendiment acceptable i es recupera sol després d'un reinici. Cada prova indica des d'on es fa, l'ordre exacta, el resultat esperat, el resultat obtingut i la captura que ho demostra.
 
 Algunes proves es van fer en configurar cada servei. Aquí se'n recull igualment l'ordre, el resultat i la captura, perquè aquest document es pugui comprovar sencer sense haver de consultar-ne cap altre.
