@@ -1,9 +1,11 @@
-# Xarxa: pla d'adreçament i diagrama
+# Arquitectura: xarxa, disseny i tecnologies
 
 [⬅ Tornar a l'índex](../README.md)
 
+Aquest document descriu com està organitzada la infraestructura: les xarxes, el pla d'adreçament, per què s'ha dissenyat així i quines tecnologies s'han triat per a cada servei.
+
 ## Xarxes d'IsardVDI
- 
+
 | Interfície d'Isard | Ús | Subxarxa |
 |---|---|---|
 | Default | NAT: sortida a Internet | DHCP d'Isard |
@@ -13,32 +15,32 @@
 | Wireguard VPN | Accés d'administració des de fora | VPN d'Isard |
 
 ## Diagrama d'arquitectura
- 
-![Figura 10: arquitectura de xarxa del grup 03](img/diagrama-xarxa.png)
- 
+
+![Arquitectura de xarxa del grup 03](img/diagrama-xarxa.png)
+
 *Arquitectura de xarxa del grup 03. Les úniques connexions permeses de la DMZ cap a la Intranet són W-N01 → B-N01 pel port 3306/tcp i la DMZ → D-N01 pel port 53 (DNS).*
- 
- 
+
+
 ## Pla d'adreçament
- 
+
 | Equip | Funció | Interfícies | IP | Gateway | DNS |
 |---|---|---|---|---|---|
-| R-N01 | Router, tallafocs i NAT | Default, ITB13, ITB14, VPN | DHCP / 10.3.1.1 / 10.3.2.1 / VPN | Default | 	El d'Isard, rebut per DHCP de la Default |
+| R-N01 | Router, tallafocs i NAT | Default, ITB13, ITB14, VPN | DHCP / 10.3.1.1 / 10.3.2.1 / VPN | Default | El d'Isard, rebut per DHCP de la Default |
 | F-N01 | FTP (vsftpd) | ITB13 | 10.3.1.10 | 10.3.1.1 | 10.3.2.20 |
-| W-N01 | Web (Apache + app) | ITB13, VPN | 10.3.1.20 | 10.3.1.1 | 10.3.2.20 |
+| W-N01 | Web (Apache + app) | ITB13, VPN | 10.3.1.20 / VPN | 10.3.1.1 | 10.3.2.20 |
 | B-N01 | BBDD (MySQL) | ITB14 | 10.3.2.10 | 10.3.2.1 | 10.3.2.20 |
 | D-N01 | DNS + DHCP | ITB14 | 10.3.2.20 | 10.3.2.1 | 127.0.0.1 |
 | PC Windows | Client | ITB14 | DHCP | DHCP | DHCP |
 | PC Linux | Client | ITB14 | DHCP | DHCP | DHCP |
- 
+
 - **Rang DHCP (Intranet):** 10.3.2.100 – 10.3.2.200
 - **Reservades per a futures màquines:** 10.3.1.2–9 (DMZ) i 10.3.2.2–9 (Intranet)
 - **Registres DNS:** R-N01 → 10.3.2.1; R → àlies de R-N01; F-N01, W-N01, B-N01 i D-N01 amb la seva IP.
 
 ### Criteri d'adreçament
- 
+
 Les adreces segueixen el format `10.3.X.H`:
- 
+
 - **3:** número de grup, perquè les adreces no coincideixin amb les d'altres grups.
 - **X:** la xarxa (1 DMZ, 2 Intranet). Només amb veure una IP se sap on és l'equip.
 - **H:** `.1` per al router, `.2` a `.9` reservades, `.10` i `.20` per als servidors i `.100` a `.200` per als clients.
