@@ -1,0 +1,16 @@
+zone "g03.intra" {
+    type master;
+    file "/etc/bind/db.g03.intra";
+};
+
+
+zone "2.3.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.3.2";
+};
+
+
+zone "1.3.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.3.1";
+};
