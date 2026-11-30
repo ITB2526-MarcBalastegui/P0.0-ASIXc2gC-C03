@@ -1,5 +1,7 @@
 # B-N01 – Servidor de base de dades
 
+[⬅ Tornar a l'índex](../README.md)
+
 B-N01 és el servidor de base de dades de la infraestructura. Es troba a la Intranet (10.3.2.0/24) i hi corre MySQL, amb el llistat d'equipaments d'educació de la ciutat de Barcelona carregat en una taula. Més endavant el servidor web W-N01, situat a la DMZ, hi accedirà pel port 3306 per mostrar-ne les dades. Per sortir a Internet i comunicar-se amb la DMZ depèn del router R-N01, que fa de gateway de la Intranet.
 
 ## 1. Creació de la màquina
