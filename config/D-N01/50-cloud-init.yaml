@@ -1,0 +1,10 @@
+network:
+  version: 2
+  ethernets:
+    enp1s0:
+      addresses: [10.3.2.20/24]
+      routes:
+        - to: default
+          via: 10.3.2.1
+      nameservers:
+        addresses: [127.0.0.1]
