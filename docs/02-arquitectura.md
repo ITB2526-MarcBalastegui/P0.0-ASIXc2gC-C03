@@ -1,5 +1,7 @@
 # Xarxa: pla d'adreçament i diagrama
- 
+
+[⬅ Tornar a l'índex](../README.md)
+
 ## Xarxes d'IsardVDI
  
 | Interfície d'Isard | Ús | Subxarxa |
