@@ -1,6 +1,6 @@
 # Equip i planificació dels sprints
 
-Aquest document explica com està organitzat el treball del grup: qui fa cada part, quines tasques té cadascú, què s'ha fet a cada sprint i com ha evolucionat la planificació. L'estat de cada sprint es mostra amb les captures del tauler de ProofHub a l'inici i al final.
+Aquest document explica com està organitzat el treball del grup: qui fa cada part, quines tasques té cadascú amb les seves hores, el calendari, els recursos i els riscos, què s'ha fet a cada sprint i com ha evolucionat la planificació. L'estat de cada sprint es mostra amb les captures del tauler de ProofHub a l'inici i al final.
 
 ---
 
@@ -39,28 +39,78 @@ El projecte es divideix en tres sprints:
 - **El tallafocs va després dels serveis.** Es configura quan els serveis ja funcionen. Si es fa abans i alguna cosa falla, no es pot saber si és per la regla o pel servei.
 - **Les màquines sense Default depenen del router.** Quan R-N01 està operatiu, es treu la interfície Default a les màquines de la DMZ i la Intranet, i només queden amb ITB13 o ITB14.
 
+### Cronograma
+
+| Sprint | Inici | Final | Fita al final del sprint |
+|---|---|---|---|
+| 1. Xarxa base i màquines | 19/10/2026 | 02/11/2026 | R-N01 amb NAT; B-N01, W-N01 i F-N01 creades; repositori creat |
+| 2. Serveis | 03/11/2026 | 16/11/2026 | DNS, DHCP, MySQL amb el CSV, FTP, tallafocs i clients funcionant |
+| 3. Revisió i tancament | 17/11/2026 | 30/11/2026 | Aplicació desplegada amb `git pull`, manuals, documentació revisada i assaig final |
+
+### Hores
+
+Cada persona hi dedica 10 hores per sprint, és a dir, 30 hores per sprint i 90 hores en total. Les hores de cada tasca són a ProofHub com a *temps estimat* i també a les taules de tasques de cada sprint.
+
+| Persona | Sprint 1 | Sprint 2 | Sprint 3 | Total |
+|---|---|---|---|---|
+| Victor | 10 h | 10 h | 10 h | 30 h |
+| Adam | 10 h | 10 h | 10 h | 30 h |
+| Marc | 10 h | 10 h | 10 h | 30 h |
+| **Total** | **30 h** | **30 h** | **30 h** | **90 h** |
+
+### Recursos
+
+**Màquines** (IsardVDI, plantilla Ubuntu Server 24.04):
+
+| Màquina | vCPU | RAM | Xarxes |
+|---|---|---|---|
+| R-N01 | 2 | 2 GB | Default, ITB13, ITB14, VPN |
+| D-N01 | 2 | 2 GB | ITB14 |
+| B-N01 | 4 | 8 GB | ITB14 |
+| W-N01 | 2 | 4 GB | ITB13, VPN |
+| F-N01 | 2 | 4 GB | ITB13 |
+
+Els clients Windows i Linux es creen a partir de les plantilles d'escriptori d'Isard, només amb ITB14.
+
+**Programari i serveis:** GitHub (repositori i desplegament), ProofHub (planificació i seguiment), bind9, isc-dhcp-server, iptables, MySQL 8.0, Apache 2.4 + PHP 8.3 i vsftpd.
+
+### Riscos
+
+| Risc | Probabilitat | Impacte | Mesura | Estat |
+|---|---|---|---|---|
+| R-N01 cau o es configura malament: cap màquina interna té Internet | Mitjana | Alt | És la primera tasca del Sprint 1; configuració guardada a `config/R-N01/` per refer-la ràpidament | Controlat |
+| D-N01 cau: els clients no reben IP i ningú resol noms | Baixa | Alt | Configuració guardada a `config/D-N01/`; les màquines de la DMZ i la Intranet tenen IP fixa i no depenen del DHCP | Controlat |
+| Una regla del tallafocs talla un servei | Mitjana | Mitjà | El tallafocs es configura quan els serveis ja funcionen, i es comprova amb els comptadors de cada regla | Controlat |
+| La VPN d'Isard interfereix amb l'encaminament | Mitjana | Mitjà | Ruta explícita a la Intranet al netplan de W-N01 | Es va produir a l'assaig final i es va resoldre (apartat 5) |
+| Endarreriment respecte a la data de l'enunciat (18/11) | Mitjana | Mitjà | Avançar el tallafocs, els clients i les proves al Sprint 2 | Es va produir: el tancament es va allargar fins al 30/11 |
+| Programari a prop del final de suport: `isc-dhcp-server` (substituït per Kea) i MySQL 8.0 | Alta | Baix | Es documenta com a millora futura: migrar a Kea i a MySQL 8.4 LTS | Pendent (millora) |
+| Pèrdua de la configuració d'una màquina | Baixa | Alt | Fitxers de configuració al repositori (`config/`) i codi desplegat amb `git pull` | Controlat |
+
 ---
 
 ## 3. Sprint 1 – Xarxa base i màquines
 
 ### Tasques
 
-| Persona | Tasca |
-|---|---|
-| **Victor** | Crear el projecte i el backlog a ProofHub |
-| | Anàlisi de serveis |
-| | Pla IP i diagrama d'arquitectura |
-| | Crear R-N01 des de la plantilla d'Isard: configuració base, interfícies, reenviament i NAT |
-| | Documentar el router i el pla IP |
-| **Adam** | Crear B-N01 des de la plantilla d'Isard amb IP 10.3.2.10 |
-| | Instal·lar MySQL i crear l'usuari bchecker amb accés remot |
-| | Descarregar el CSV, analitzar-lo i preparar l'esquema de la taula |
-| | Documentar B-N01 i MySQL |
-| **Marc** | Anàlisi de serveis |
-| | Crear el repositori GitHub amb l'esquema de directoris complet i afegir-hi l'equip |
-| | Crear W-N01 i F-N01 des de la plantilla d'Isard amb les IPs 10.3.1.20 i 10.3.1.10 |
-| | Instal·lar Apache i PHP a W-N01 |
-| | Documentar W-N01 i F-N01 |
+Dates: del 19/10/2026 al 02/11/2026.
+
+| Persona | Tasca | Hores |
+|---|---|---|
+| **Victor** | Crear el projecte i el backlog a ProofHub | 1 h |
+| | Pla IP i diagrama d'arquitectura | 2 h |
+| | Crear R-N01 des de la plantilla d'Isard: configuració base, interfícies, reenviament i NAT | 5 h |
+| | Documentar el router i el pla IP | 2 h |
+| **Adam** | Crear B-N01 des de la plantilla d'Isard amb IP 10.3.2.10 | 2 h |
+| | Instal·lar MySQL i crear l'usuari bchecker amb accés remot | 3 h |
+| | Descarregar el CSV, analitzar-lo i preparar l'esquema de la taula | 3 h |
+| | Documentar B-N01 i MySQL | 2 h |
+| **Marc** | Anàlisi de serveis (amb Victor) | 1 h 30 min |
+| | Crear el repositori GitHub amb l'esquema de directoris complet i afegir-hi l'equip | 1 h 30 min |
+| | Crear W-N01 des de la plantilla d'Isard amb la IP 10.3.1.20 | 1 h 30 min |
+| | Crear F-N01 des de la plantilla d'Isard amb la IP 10.3.1.10 | 1 h 30 min |
+| | Instal·lar Apache i PHP a W-N01 | 2 h |
+| | Documentar W-N01 i F-N01 | 2 h |
+| | **Total del sprint** | **30 h** |
 
 ### Inici del sprint
 
@@ -99,29 +149,34 @@ Les 14 tasques estan finalitzades al 100%.
 
 ### Tasques
 
-| Persona | Tasca |
-|---|---|
-| **Victor** | Crear D-N01 des de la plantilla d'Isard, amb configuració base i IP 10.3.2.20 |
-| | Servidor DHCP a D-N01: rang 10.3.2.100–200, gateway 10.3.2.1 |
-| | Servidor DNS (bind9) a D-N01: registres de totes les màquines i reenviament a un DNS públic |
-| | Documentar D-N01, DHCP i DNS |
-| | Tallafocs a R-N01 |
-| | Crear els clients Windows i Linux, només amb ITB14 i per DHCP, i amb l'usuari bchecker |
-| | Bateria de proves des dels clients: DHCP, DNS (R i R-N01), web, FTP i tallafocs |
-| | Documentar els clients, el tallafocs i les proves |
-| **Adam** | Treure la interfície Default de B-N01 i posar-hi el DNS 10.3.2.20 |
-| | Crear la taula i importar el CSV a MySQL, comprovant el nombre de files i els accents |
-| | Crear l'usuari de l'aplicació, només de lectura i només des de W-N01 |
-| | Pàgina PHP de prova a W-N01 que es connecti a B-N01 |
-| | Primera versió de l'aplicació: connexió a B-N01 i llistat de la taula |
-| | Documentar la importació i els usuaris de MySQL |
-| **Marc** | Treure la interfície Default de W-N01 i F-N01 i posar-hi el DNS 10.3.2.20 |
-| | Servidor FTP vsftpd a F-N01: usuaris locals, engabiats i ports passius fixos |
-| | Clau SSH de W-N01 a GitHub (deploy key) i clonar el repositori al directori de la web |
-| | Crear els clients Windows i Linux, juntament amb Victor |
-| | Icona de tornar a l'índex a la documentació |
-| | Documentar l'FTP i la connexió de W-N01 amb GitHub |
-| **Equip** | Canvis a la pàgina d'arquitectura, pàgina de planificació de sprints, revisió de la documentació dels serveis i revisió de l'índex |
+Dates: del 03/11/2026 al 16/11/2026.
+
+| Persona | Tasca | Hores |
+|---|---|---|
+| **Victor** | Crear D-N01 des de la plantilla d'Isard, amb configuració base i IP 10.3.2.20 | 1 h |
+| | Servidor DHCP a D-N01: rang 10.3.2.100–200, gateway 10.3.2.1 | 1 h 30 min |
+| | Servidor DNS (bind9) a D-N01: registres de totes les màquines i reenviament a un DNS públic | 2 h |
+| | Documentar D-N01, DHCP i DNS | 1 h |
+| | Tallafocs a R-N01 | 1 h 30 min |
+| | Crear els clients Windows i Linux, només amb ITB14 i per DHCP, i amb l'usuari bchecker (amb Marc) | 2 h |
+| | Bateria de proves des dels clients: DHCP, DNS (R i R-N01), web, FTP i tallafocs | 30 min |
+| | Documentar els clients, el tallafocs i les proves | 30 min |
+| **Adam** | Treure la interfície Default de B-N01 i posar-hi el DNS 10.3.2.20 | 30 min |
+| | Crear la taula i importar el CSV a MySQL, comprovant el nombre de files i els accents | 3 h 30 min |
+| | Crear l'usuari de l'aplicació, només de lectura i només des de W-N01 | 1 h |
+| | Pàgina PHP de prova a W-N01 que es connecti a B-N01 | 1 h 30 min |
+| | Primera versió de l'aplicació: connexió a B-N01 i llistat de la taula | 2 h |
+| | Documentar la importació i els usuaris de MySQL | 1 h 30 min |
+| **Marc** | Treure la interfície Default de W-N01 i F-N01 i posar-hi el DNS 10.3.2.20 | — (vegeu els canvis) |
+| | Servidor FTP vsftpd a F-N01: usuaris locals, engabiats i ports passius fixos | 3 h |
+| | Clau SSH de W-N01 a GitHub (deploy key) i clonar el repositori al directori de la web | 2 h |
+| | Icona de tornar a l'índex a la documentació | 30 min |
+| | Documentar l'FTP i la connexió de W-N01 amb GitHub | 1 h 30 min |
+| **Equip** | Canvis a la pàgina d'arquitectura | 30 min |
+| | Pàgina de planificació de sprints | 30 min |
+| | Revisió de la documentació dels serveis | 1 h |
+| | Revisió de l'índex | 1 h |
+| | **Total del sprint** | **30 h** |
 
 ### Inici del sprint
 
@@ -163,19 +218,24 @@ Les 22 tasques estan finalitzades al 100%.
 
 ### Tasques
 
-| Persona | Tasca |
-|---|---|
-| **Victor** | Revisar que tota la documentació del repositori estigui completa |
-| | Assaig final conjunt |
-| **Adam** | Acabar l'aplicació: taula HTML, paginació i cercador |
-| | Pujar l'aplicació al repositori i desplegar-la a W-N01 amb `git pull` |
-| | Proves de l'aplicació i accés amb bchecker a MySQL |
-| | Documentar l'aplicació |
-| | Manual d'usuari |
-| | Assaig final conjunt |
-| **Marc** | Documentar el flux Git (`clone`, `add`, `commit`, `push`, `pull`) i la pujada a producció |
-| | Manual d'administració |
-| | Assaig final conjunt |
+Dates: del 17/11/2026 al 30/11/2026.
+
+| Persona | Tasca | Hores |
+|---|---|---|
+| **Victor** | Revisar que tota la documentació del repositori estigui completa | 9 h |
+| | Assaig final conjunt | 1 h |
+| **Adam** | Acabar l'aplicació: taula HTML, paginació i cercador | 4 h |
+| | Pujar l'aplicació al repositori i desplegar-la a W-N01 amb `git pull` | 1 h |
+| | Proves de l'aplicació i accés amb bchecker a MySQL | 1 h |
+| | Documentar l'aplicació | 1 h 30 min |
+| | Manual d'usuari | 1 h 30 min |
+| | Assaig final conjunt | 1 h |
+| **Marc** | Documentar el flux Git (`clone`, `add`, `commit`, `push`, `pull`) i la pujada a producció | 5 h |
+| | Manual d'administració | 4 h |
+| | Assaig final conjunt | 1 h |
+| | **Total del sprint** | **30 h** |
+
+L'assaig final conjunt és una sola tasca a ProofHub, de 3 h, repartida a 1 h per persona.
 
 ### Inici del sprint
 
@@ -195,7 +255,7 @@ El sprint comença amb 7 tasques al backlog.
 
 **Assaig final conjunt (equip).** S'han engegat totes les màquines en ordre (R-N01, D-N01, B-N01, W-N01, F-N01 i els clients) i s'han repetit les proves de principi a fi.
 
-**Incidència de l'assaig final.** B-N01 no podia fer ping a W-N01. Amb `tcpdump` es va veure que el ping arribava a W-N01, però la resposta sortia per l'adaptador de la VPN (`enp2s0`) i no per la DMZ. La causa és la ruta `10.0.0.0/14` que afegeix la VPN d'Isard, que inclou les adreces 10.3.2.x i és més específica que la ruta per defecte. La solució és afegir al netplan de W-N01 una ruta explícita a la Intranet (`10.3.2.0/24 via 10.3.1.1`), que té preferència sobre la de la VPN.
+**Incidència de l'assaig final.** B-N01 no podia fer ping a W-N01. Amb `tcpdump` es va veure que el ping arribava a W-N01, però la resposta sortia per l'adaptador de la VPN (`enp2s0`) i no per la DMZ. La causa és la ruta `10.0.0.0/14` que afegeix la VPN d'Isard, que inclou les adreces 10.3.2.x i és més específica que la ruta per defecte. Es va solucionar afegint al netplan de W-N01 una ruta explícita a la Intranet (`10.3.2.0/24 via 10.3.1.1`), que té preferència sobre la de la VPN. Després del canvi, el ping de B-N01 a W-N01 va funcionar i les proves es van repetir correctament.
 
 **Canvis respecte a la planificació inicial:**
 
