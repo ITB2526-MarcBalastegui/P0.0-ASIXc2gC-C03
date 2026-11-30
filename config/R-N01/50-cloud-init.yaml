@@ -1,1 +1,14 @@
-
+network:
+  version: 2
+  ethernets:
+    enp1s0:
+      dhcp4: true
+    enp2s0:
+      addresses: [10.3.1.1/24]
+    enp3s0:
+      addresses: [10.3.2.1/24]
+    enp4s0:
+      dhcp4: true
+      dhcp4-overrides:
+        route-metric: 200
+        use-dns: false
