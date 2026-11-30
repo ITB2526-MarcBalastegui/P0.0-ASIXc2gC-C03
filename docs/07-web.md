@@ -17,7 +17,7 @@ La màquina s'ha creat a IsardVDI a partir de la plantilla **Ubuntu Server 24.04
 | Adaptador | Xarxa d'Isard | MAC | Interfície | Ús |
 |---|---|---|---|---|
 | 1 | ASIXC2-ITB13 | 52:54:00:57:50:ff | `enp1s0` | DMZ. IP fixa 10.3.1.20/24, gateway 10.3.1.1 (R-N01) |
-| 2 | Wireguard VPN | *pendent* | `enp2s0` | Accés d'administració des de fora d'Isard. IP per DHCP de la VPN |
+| 2 | Wireguard VPN | 52:54:00:67:77:67 | `enp2s0` | Accés d'administració des de fora d'Isard. IP per DHCP de la VPN |
 
 S'han apuntat les adreces MAC perquè dins del sistema les interfícies es diuen `enp1s0`, `enp2s0`, etc. Comparant les MAC és l'única manera segura de saber quina interfície correspon a cada xarxa abans de configurar les IPs.
 
@@ -156,7 +156,7 @@ ping -c 3 10.3.1.10
 | Usuari bchecker | `uid=1001(bchecker)`, inclòs al grup `27(sudo)` |
 | Zona horària | `Europe/Madrid` |
 | Servei SSH | `passwordauthentication yes` i accés per SSH com a bchecker |
-| Netplan: IP | `10.3.1.20/24` a `enp1s0` |
+| Netplan: IP | `10.3.1.20/24` a `enp1s0` i `10.2.167.90/16` (VPN, per DHCP) a `enp2s0` |
 | Netplan: rutes | `default via 10.3.1.1` per `enp1s0` (no per la VPN) i ruta a `10.3.2.0/24` via 10.3.1.1 |
 | Ruta cap a la Intranet | `ip route get 10.3.2.10` → `via 10.3.1.1 dev enp1s0` |
 | Sortida a Internet | `curl` rep resposta HTTP de `archive.ubuntu.com` |
