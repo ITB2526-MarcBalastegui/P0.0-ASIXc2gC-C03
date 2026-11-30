@@ -1,0 +1,9 @@
+# Credencials reals: mai al repositori (la plantilla és app/db.php)
+*.local.php
+.env
+
+
+# Còpies de seguretat i fitxers temporals dels editors
+*.bak
+*.swp
+*~
