@@ -290,7 +290,7 @@ Aquesta versió inicial va permetre detectar diversos problemes que es van resol
 | Fitxa de detall | Contacte (telèfon, correu, web), horari, enllaç al mapa i dates d'actualització |
 | Peu de pàgina d'estat | Mostra la connexió amb B-N01, el nombre d'equipaments i que l'accés és de només lectura |
 
-**Configuració: credencials fora del directori web.** Les dades de connexió es desen en un fitxer propi, fora de `/var/www/html`, de manera que Apache mai pot servir-lo com a pàgina. L'aplicació el carrega amb `require`.
+**Configuració: credencials fora del directori web.** Les dades de connexió es desen en un fitxer propi, fora del directori que serveix Apache i fora del repositori, de manera que Apache mai pot servir-lo com a pàgina i no es puja mai a GitHub. L'aplicació el carrega amb `require`.
 
 ```bash
 sudo mkdir -p /var/www/config
@@ -343,7 +343,7 @@ $st->execute($args);
 
 El codi complet és al repositori, a `app/index.php`.
 
-**Configuració: desplegament.**
+**Configuració: desplegament.** Al principi, l'aplicació es copiava a mà al directori d'Apache:
 
 ```bash
 sudo cp index.php /var/www/html/index.php
@@ -351,7 +351,50 @@ sudo cp index.php /var/www/html/index.php
 
 ![Fitxers desplegats](img/web/desplegament-fitxers.png)
 
-*Fitxers de l'aplicació i de la configuració a W-N01.*
+*Primer desplegament: fitxers de l'aplicació i de la configuració a W-N01.*
+
+Amb aquest sistema, un `git pull` actualitzava el repositori clonat a `/var/www/p00`, però no la web: calia tornar a copiar el fitxer. Per desplegar directament amb Git, Apache serveix ara la carpeta `app/` del repositori clonat. Fitxer `/etc/apache2/sites-available/000-default.conf` (còpia a `config/W-N01/000-default.conf`):
+
+```apache
+<VirtualHost *:80>
+        ServerAdmin webmaster@localhost
+
+        # L'aplicació es serveix directament des del repositori clonat.
+        # Un "git pull" a /var/www/p00 actualitza la web al moment.
+        DocumentRoot /var/www/p00/app
+
+        <Directory /var/www/p00/app>
+                Options -Indexes
+                AllowOverride None
+                Require all granted
+        </Directory>
+
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+```
+
+```bash
+sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default.conf.bak
+sudo nano /etc/apache2/sites-available/000-default.conf
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+- **`DocumentRoot /var/www/p00/app`:** Apache serveix només la carpeta de l'aplicació. La resta del repositori (la carpeta `.git`, la documentació i la configuració) queda fora de l'abast de la web.
+- **`Options -Indexes`:** si algun dia falta l'`index.php`, Apache no mostra la llista de fitxers de la carpeta.
+- **Còpia `.bak`:** permet tornar a la configuració anterior si alguna cosa falla.
+
+`apache2ctl configtest` respon `Syntax OK`. L'avís `AH00558` sobre el `ServerName` és informatiu: Apache no sap el nom complet del servidor i fa servir `127.0.1.1`, però funciona igual.
+
+A partir d'ara, publicar una versió nova de l'aplicació és només:
+
+```bash
+cd /var/www/p00
+git pull
+```
+
+El flux complet, des del canvi al codi fins a la pujada a producció, és a `10-git.md`.
 
 ### 3.5 Pàgina per defecte d'Apache
 
