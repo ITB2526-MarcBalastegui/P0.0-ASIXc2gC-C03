@@ -25,7 +25,7 @@ S'han apuntat les adreces MAC perquè dins del sistema les interfícies es diuen
 
 Al principi, la màquina també tenia la interfície Default, per poder instal·lar paquets mentre R-N01 encara no funcionava. Quan el router va estar operatiu, es va treure: la DMZ ha de sortir a Internet a través de R-N01, no directament per Isard. Si es mantingués, el trànsit no passaria pel router i el tallafocs no serviria de res. En treure-la, la ITB13 va passar de dir-se `enp2s0` a `enp1s0`.
 
-![Paràmetres de W-N01 a Isard](img/web/hardware_w-n01.png)
+![Paràmetres de W-N01 a Isard](img/web/hardware-w-n01.png)
 
 *Configuració de recursos i xarxes de l'escriptori W-N01 a IsardVDI.*
 
