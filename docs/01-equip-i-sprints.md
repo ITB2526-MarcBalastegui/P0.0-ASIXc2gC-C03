@@ -89,6 +89,26 @@ Els clients Windows i Linux es creen a partir de les plantilles d'escriptori d'I
 | Pèrdua de la configuració d'una màquina | Baixa | Alt | Fitxers de configuració al repositori (`config/`) i codi desplegat amb `git pull` | Controlat |
 
 ---
+### Prevenció de riscos laborals
+
+La feina del projecte és treball amb ordinador: a l'aula i des de casa, amb sessions llargues davant de la pantalla configurant màquines, escrivint documentació i fent proves. Segons la Llei 31/1995 de Prevenció de Riscos Laborals i el Reial Decret 488/1997, sobre el treball amb equips amb pantalla, els riscos principals són ergonòmics, visuals i psicosocials.
+
+| Risc | On apareix al projecte | Mesura preventiva | Responsable | Recursos |
+|---|---|---|---|---|
+| Trastorns musculoesquelètics (esquena, coll, canells) | Sessions llargues configurant servidors i documentant | Cadira regulada a l'alçada de la taula, pantalla a l'altura dels ulls i a uns 50–70 cm, canells recolzats i peus a terra | Cada membre, al seu lloc de treball | Cadira regulable, suport per al portàtil o pantalla externa |
+| Fatiga visual | Lectura contínua de terminals i de captures | Regla 20-20-20: cada 20 minuts, mirar 20 segons a uns 6 metres. Pantalla sense reflexos i brillantor adaptada a la llum de la sala. Tema fosc al terminal | Cada membre | Il·luminació adequada, ajust de pantalla |
+| Sedentarisme i fatiga física | Blocs de feina de diverses hores seguides | Pausa de 5–10 minuts cada hora per aixecar-se i moure's. Les sessions de treball no superen les 2 hores sense un descans llarg | Cada membre | — |
+| Estrès per les dates d'entrega | Endarreriment respecte a la data de l'enunciat i acumulació de feina al Sprint 3 | Planificació en sprints de 10 h per persona, tasques repartides a ProofHub i revisió de l'estat de cada tasca. Si algú no arriba, es redistribueix la feina en lloc d'allargar les sessions | Victor (coordinació de la planificació) | ProofHub |
+| Fatiga mental i errors per cansament | Configuració de xarxa i tallafocs, on un error pot deixar una màquina sense accés | Les tasques delicades (tallafocs, netplan, base de dades) no es fan al final d'una sessió llarga. Es fan còpies `.bak` i `netplan try` abans de cada canvi | Responsable de cada màquina | Procediments del manual d'administració |
+| Risc elèctric i caigudes | Cables de carregadors i equips a l'aula i a casa | Cables recollits i fora de les zones de pas. No es connecten massa equips a la mateixa regleta | Cada membre | Regletes amb protecció |
+
+**Seguiment.** Al començament de cada sprint, l'equip revisa si algú ha tingut molèsties o sobrecàrrega de feina i, si cal, ajusta el repartiment de tasques a ProofHub. Cada membre és responsable de preparar el seu propi lloc de treball seguint aquestes mesures.
+
+**Fonts:**
+
+- [Llei 31/1995, de 8 de novembre, de Prevenció de Riscos Laborals](https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292) (BOE).
+- [Reial Decret 488/1997, sobre equips que inclouen pantalles de visualització](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8671) (BOE).
+- INSST. [Guía técnica para la evaluación y prevención de los riesgos relativos a la utilización de equipos con pantallas de visualización](https://www.insst.es/documentacion/catalogo-de-publicaciones/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-utilizacion-de-equipos-con-pantallas-de-visualizacion).
 
 ## 3. Sprint 1 – Xarxa base i màquines
 
