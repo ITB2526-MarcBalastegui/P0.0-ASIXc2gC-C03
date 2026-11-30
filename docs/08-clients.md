@@ -1,4 +1,4 @@
-# 07 – Clients Windows i Linux
+# Clients Windows i Linux
 
 Els clients són els equips d'usuari de la Intranet. Serveixen per comprovar que la infraestructura funciona des del punt de vista d'un usuari: reben la configuració de xarxa per DHCP des de D-N01 i resolen noms amb el DNS del projecte. Hi ha un client Windows i un client Linux, perquè la prova cobreixi els dos sistemes operatius més habituals.
 
