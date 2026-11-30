@@ -1,0 +1,160 @@
+bchecker@W-N01:/var/www/p00$ git remote -v
+origin	git@github.com:ITB2526-MarcBalastegui/P0.0-ASIXc2gC-C03.git (fetch)
+origin	git@github.com:ITB2526-MarcBalastegui/P0.0-ASIXc2gC-C03.git (push)
+bchecker@W-N01:/var/www/p00$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+bchecker@W-N01:/var/www/p00$ git pull
+remote: Enumerating objects: 468, done.
+remote: Counting objects: 100% (356/356), done.
+remote: Compressing objects: 100% (279/279), done.
+remote: Total 468 (delta 217), reused 69 (delta 69), pack-reused 112 (from 1)
+Receiving objects: 100% (468/468), 2.19 MiB | 3.80 MiB/s, done.
+Resolving deltas: 100% (242/242), completed with 4 local objects.
+From github.com:ITB2526-MarcBalastegui/P0.0-ASIXc2gC-C03
+   f0b1a91..2cd5442  main       -> origin/main
+Updating f0b1a91..2cd5442
+Fast-forward
+ README.md                                  |  58 ++-
+ app/.gitkeep                               |   0
+ {aplicacio-web => app}/db.php              |   0
+ {aplicacio-web => app}/index.php           |   0
+ config/B-N01/50-cloud-init.yaml            |  11 +
+ config/B-N01/mysqld.conf                   |  78 ++++
+ config/B-N01/user.rules                    |  41 ++
+ config/D-N01/50-cloud-init.yaml            |  10 +
+ config/D-N01/db.10.3.1                     |  11 +
+ config/D-N01/db.10.3.2                     |  11 +
+ config/D-N01/db.g03.intra                  |  14 +
+ config/D-N01/dhcpd.conf                    | 121 ++++++
+ config/D-N01/isc-dhcp-server               |  18 +
+ config/D-N01/named.conf.local              |  16 +
+ config/D-N01/named.conf.options            |   9 +
+ config/F-N01/60-itb13.yaml                 |  14 +
+ config/F-N01/vsftpd.conf                   |  14 +
+ config/R-N01/50-cloud-init.yaml            |  14 +
+ config/R-N01/99-router.conf                |   1 +
+ config/R-N01/rules.v4                      |  21 +
+ config/README.md                           |  59 +++
+ config/W-N01/60-itb13.yaml                 |  17 +
+ config/W-N01/dir.conf                      |   1 +
+ docs/01-equip-i-sprints.md                 | 210 ++++++++++
+ ...-arquitectura.md => 02-arquitectura.md} | 104 +++--
+ "docs/02-planificaci\303\263-sprints.md"   | 109 -----
+ docs/04-dns-dhcp.md                        | 100 +++--
+ docs/06-ftp.md                             |  67 ++-
+ docs/07-web.md                             | 205 ++++-----
+ docs/09-proves.md                          | 347 +++++++++++++++-
+ docs/10-git.md                             |   6 +-
+ docs/img/git/clone                         | Bin 0 -> 68617 bytes
+ docs/img/git/keygen                        | Bin 0 -> 55754 bytes
+ docs/img/git/ssh                           | Bin 0 -> 19417 bytes
+ docs/img/proves/SSH-B-N01.png              | Bin 0 -> 58908 bytes
+ docs/img/proves/SSH-D-N01.png              | Bin 0 -> 58970 bytes
+ docs/img/proves/SSH-F-N01.png              | Bin 0 -> 59044 bytes
+ docs/img/proves/SSH-R-N01.png              | Bin 0 -> 59240 bytes
+ docs/img/proves/SSH-W-N01.png              | Bin 0 -> 60348 bytes
+ docs/img/proves/W-N01-bd.png               | Bin 0 -> 20010 bytes
+ docs/img/proves/alies-R.png                | Bin 0 -> 14463 bytes
+ docs/img/proves/dd                         |   1 +
+ docs/img/proves/prova-cercador.png         | Bin 0 -> 180020 bytes
+ .../proves/proves-fig02-dns-intranet.png   | Bin 0 -> 11549 bytes
+ docs/img/proves/proves-fig03-dns-dmz.png   | Bin 0 -> 12099 bytes
+ docs/img/proves/proves-fig04-tracepath.png | Bin 0 -> 36769 bytes
+ .../proves/proves-fig05-appweb-denegat.png | Bin 0 -> 27250 bytes
+ docs/img/proves/proves-fig06-web-nom.png   | Bin 0 -> 112833 bytes
+ .../proves-fig07-app-cerca-filtres.png     | Bin 0 -> 161459 bytes
+ docs/img/proves/proves-fig08-app-fitxa.png | Bin 0 -> 109502 bytes
+ .../proves/proves-fig09-rendiment-web.png  | Bin 0 -> 21147 bytes
+ .../proves/proves-fig10-rendiment-dns.png  | Bin 0 -> 22033 bytes
+ .../proves-fig11-rendiment-mysql.png       | Bin 0 -> 32112 bytes
+ .../proves/proves-fig12-reinici-r-n01.png  | Bin 0 -> 70891 bytes
+ docs/img/proves/proves-reinici-apache.png  | Bin 0 -> 20557 bytes
+ .../img/proves/proves-reinici-dns-dhcp.png | Bin 0 -> 33508 bytes
+ docs/img/proves/proves-reinici-mysql.png   | Bin 0 -> 20472 bytes
+ docs/img/proves/proves-reinici-vsftpd.png  | Bin 0 -> 19933 bytes
+ .../resoluci\303\263-inversa-DMZ.png"      | Bin 0 -> 13257 bytes
+ docs/img/sprints/dd                        |   1 +
+ docs/img/sprints/sprint1-final.png         | Bin 0 -> 123193 bytes
+ docs/img/sprints/sprint1-inici.png         | Bin 0 -> 157704 bytes
+ docs/img/sprints/sprint2-final.png         | Bin 0 -> 173251 bytes
+ docs/img/sprints/sprint2-inici.png         | Bin 0 -> 201084 bytes
+ docs/img/sprints/sprint3-final.png         | Bin 0 -> 90394 bytes
+ docs/img/sprints/sprint3-inici.png         | Bin 0 -> 102074 bytes
+ manuals/manual-administrador.md            | 130 ++++++
+ manuals/manual-usuari.md                   |  39 ++
+ 68 files changed, 1523 insertions(+), 335 deletions(-)
+ delete mode 100644 app/.gitkeep
+ rename {aplicacio-web => app}/db.php (100%)
+ rename {aplicacio-web => app}/index.php (100%)
+ create mode 100644 config/B-N01/50-cloud-init.yaml
+ create mode 100644 config/B-N01/mysqld.conf
+ create mode 100644 config/B-N01/user.rules
+ create mode 100644 config/D-N01/50-cloud-init.yaml
+ create mode 100644 config/D-N01/db.10.3.1
+ create mode 100644 config/D-N01/db.10.3.2
+ create mode 100644 config/D-N01/db.g03.intra
+ create mode 100644 config/D-N01/dhcpd.conf
+ create mode 100644 config/D-N01/isc-dhcp-server
+ create mode 100644 config/D-N01/named.conf.local
+ create mode 100644 config/D-N01/named.conf.options
+ create mode 100644 config/F-N01/60-itb13.yaml
+ create mode 100644 config/F-N01/vsftpd.conf
+ create mode 100644 config/R-N01/50-cloud-init.yaml
+ create mode 100644 config/R-N01/99-router.conf
+ create mode 100644 config/R-N01/rules.v4
+ create mode 100644 config/README.md
+ create mode 100644 config/W-N01/60-itb13.yaml
+ create mode 100644 config/W-N01/dir.conf
+ create mode 100644 docs/01-equip-i-sprints.md
+ rename docs/{01-arquitectura.md => 02-arquitectura.md} (55%)
+ delete mode 100644 "docs/02-planificaci\303\263-sprints.md"
+ create mode 100644 docs/img/git/clone
+ create mode 100644 docs/img/git/keygen
+ create mode 100644 docs/img/git/ssh
+ create mode 100644 docs/img/proves/SSH-B-N01.png
+ create mode 100644 docs/img/proves/SSH-D-N01.png
+ create mode 100644 docs/img/proves/SSH-F-N01.png
+ create mode 100644 docs/img/proves/SSH-R-N01.png
+ create mode 100644 docs/img/proves/SSH-W-N01.png
+ create mode 100644 docs/img/proves/W-N01-bd.png
+ create mode 100644 docs/img/proves/alies-R.png
+ create mode 100644 docs/img/proves/dd
+ create mode 100644 docs/img/proves/prova-cercador.png
+ create mode 100644 docs/img/proves/proves-fig02-dns-intranet.png
+ create mode 100644 docs/img/proves/proves-fig03-dns-dmz.png
+ create mode 100644 docs/img/proves/proves-fig04-tracepath.png
+ create mode 100644 docs/img/proves/proves-fig05-appweb-denegat.png
+ create mode 100644 docs/img/proves/proves-fig06-web-nom.png
+ create mode 100644 docs/img/proves/proves-fig07-app-cerca-filtres.png
+ create mode 100644 docs/img/proves/proves-fig08-app-fitxa.png
+ create mode 100644 docs/img/proves/proves-fig09-rendiment-web.png
+ create mode 100644 docs/img/proves/proves-fig10-rendiment-dns.png
+ create mode 100644 docs/img/proves/proves-fig11-rendiment-mysql.png
+ create mode 100644 docs/img/proves/proves-fig12-reinici-r-n01.png
+ create mode 100644 docs/img/proves/proves-reinici-apache.png
+ create mode 100644 docs/img/proves/proves-reinici-dns-dhcp.png
+ create mode 100644 docs/img/proves/proves-reinici-mysql.png
+ create mode 100644 docs/img/proves/proves-reinici-vsftpd.png
+ create mode 100644 "docs/img/proves/resoluci\303\263-inversa-DMZ.png"
+ create mode 100644 docs/img/sprints/dd
+ create mode 100644 docs/img/sprints/sprint1-final.png
+ create mode 100644 docs/img/sprints/sprint1-inici.png
+ create mode 100644 docs/img/sprints/sprint2-final.png
+ create mode 100644 docs/img/sprints/sprint2-inici.png
+ create mode 100644 docs/img/sprints/sprint3-final.png
+ create mode 100644 docs/img/sprints/sprint3-inici.png
+ create mode 100644 manuals/manual-administrador.md
+ create mode 100644 manuals/manual-usuari.md
+bchecker@W-N01:/var/www/p00$ ls -la /var/www/p00/app
+total 28
+drwxrwxr-x 2 bchecker bchecker  4096 Nov 30 12:11 .
+drwxr-xr-x 8 bchecker bchecker  4096 Nov 30 12:11 ..
+-rw-rw-r-- 1 bchecker bchecker   313 Nov 30 12:11 db.php
+-rw-rw-r-- 1 bchecker bchecker 12823 Nov 30 12:11 index.php
+bchecker@W-N01:/var/www/p00$ ls -l /var/www/config/db.php
+-rw-r----- 1 root www-data 317 Nov  5 15:31 /var/www/config/db.php
+bchecker@W-N01:/var/www/p00$ grep -n "DocumentRoot" /etc/apache2/sites-enabled/*.conf
+12:	DocumentRoot /var/www/html
