@@ -9,7 +9,6 @@ L'script per crear la taula de la base de dades és a `sql/create_table.sql`.
 | Fitxer | Ruta al servidor | Què configura |
 |---|---|---|
 | `50-cloud-init.yaml` | `/etc/netplan/` | Interfícies: Default (DHCP), DMZ 10.3.1.1, Intranet 10.3.2.1 i VPN |
-| `99-disable-network-config.cfg` | `/etc/cloud/cloud.cfg.d/` | Evita que cloud-init sobreescrigui el netplan |
 | `99-router.conf` | `/etc/sysctl.d/` | Reenviament de paquets (`net.ipv4.ip_forward=1`) |
 | `rules.v4` | `/etc/iptables/` | Regla de NAT i regles del tallafocs, que `netfilter-persistent` carrega en arrencar |
 
@@ -40,6 +39,7 @@ L'script per crear la taula de la base de dades és a `sql/create_table.sql`.
 |---|---|---|
 | `60-itb13.yaml` | `/etc/netplan/` | IP fixa 10.3.1.20, gateway 10.3.1.1, ruta a la Intranet pel router, DNS 10.3.2.20 i VPN |
 | `dir.conf` | `/etc/apache2/mods-enabled/` | `DirectoryIndex`, perquè Apache serveixi `index.php` primer |
+| `000-default.conf` | `/etc/apache2/sites-available/` | `DocumentRoot /var/www/p00/app`: Apache serveix l'aplicació des del repositori clonat, i un `git pull` la publica |
 
 ## F-N01 – FTP
 
@@ -47,6 +47,10 @@ L'script per crear la taula de la base de dades és a `sql/create_table.sql`.
 |---|---|---|
 | `60-itb13.yaml` | `/etc/netplan/` | IP fixa 10.3.1.10, gateway 10.3.1.1 i DNS 10.3.2.20 |
 | `vsftpd.conf` | `/etc/` | Usuaris locals, engabiament (*chroot*) i rang de ports passius 40000–40100 |
+
+## cloud-init
+
+A les màquines, cloud-init està desactivat del tot amb el fitxer buit `/etc/cloud/cloud-init.disabled`. Mentre aquest fitxer existeixi, cloud-init no s'executa en arrencar i no pot sobreescriure el netplan. Com que és un fitxer buit, no es guarda en aquesta carpeta: si cal, es torna a crear amb `sudo touch /etc/cloud/cloud-init.disabled`.
 
 ## Com restaurar un fitxer
 
