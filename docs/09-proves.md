@@ -17,13 +17,13 @@ Algunes proves es van fer en configurar cada servei. Aquí se'n recull igualment
 
 **Què es prova.** Que l'usuari `bchecker` existeix a tots els equips i hi pot entrar, tal com exigeix l'enunciat.
 
-| ID | Prova | Des d'on | Ordre | Esperat |
-|---|---|---|---|---|
-| P01 | SSH a R-N01 | PC-Linux | `ssh bchecker@10.3.2.1` | `R-N01` |
-| P02 | SSH a D-N01 | PC-Linux | `ssh bchecker@10.3.2.20` | `D-N01` |
-| P03 | SSH a B-N01 | PC-Linux | `ssh bchecker@10.3.2.10` | `B-N01` |
-| P04 | SSH a W-N01 | PC-Linux | `ssh bchecker@10.3.1.20` | `W-N01` |
-| P05 | SSH a F-N01 | PC-Linux | `ssh bchecker@10.3.1.10` | `F-N01` |
+| ID | Prova | Des d'on | Ordre | Esperat | Obtingut |
+|---|---|---|---|---|---|
+| P01 | SSH a R-N01 | PC-Linux | `ssh bchecker@10.3.2.1` | Sessió iniciada a `R-N01` | Prompt `bchecker@R-N01` |
+| P02 | SSH a D-N01 | PC-Linux | `ssh bchecker@10.3.2.20` | Sessió iniciada a `D-N01` | Prompt `bchecker@D-N01` |
+| P03 | SSH a B-N01 | PC-Linux | `ssh bchecker@10.3.2.10` | Sessió iniciada a `B-N01` | Prompt `bchecker@B-N01` |
+| P04 | SSH a W-N01 | PC-Linux | `ssh bchecker@10.3.1.20` | Sessió iniciada a `W-N01` | Prompt `bchecker@W-N01` |
+| P05 | SSH a F-N01 | PC-Linux | `ssh bchecker@10.3.1.10` | Sessió iniciada a `F-N01` | Prompt `bchecker@F-N01` |
 | P06 | Usuari bchecker al client Windows | PC-Windows | `net user bchecker` i iniciar sessió com a `bchecker` | Usuari al grup `Administradores` i sessió iniciada | Usuari creat i afegit a `Administradores`. La consola mostra `C:\Users\bchecker>` |
 | P07 | Usuari bchecker a MySQL | B-N01 | `mysql -u bchecker -p -e "SHOW DATABASES;"` | Apareix `equipaments` | Apareix `equipaments` |
 
@@ -84,7 +84,7 @@ Algunes proves es van fer en configurar cada servei. Aquí se'n recull igualment
 
 ![Resolució de R-N01](img/proves/proves-fig02-dns-intranet.png)
 
-*resolució de R-N01 des de PC-Linux.*
+*Resolució del nom R-N01 des de PC-Linux.*
 
 ![Àlies del router](img/proves/alies-R.png)
 
@@ -92,7 +92,7 @@ Algunes proves es van fer en configurar cada servei. Aquí se'n recull igualment
 
 ![Resolució inversa](img/proves/resolució-inversa-DMZ.png)
 
-*Resolució inversa d'una màquina de la DMZ*
+*Resolució inversa de W-N01, a la DMZ, des de PC-Linux.*
 
 ![nslookup Windows](img/clients/clients-fig11-nslookup-windows.png)
 
@@ -108,12 +108,14 @@ Algunes proves es van fer en configurar cada servei. Aquí se'n recull igualment
 
 | ID | Prova | Des d'on | Ordre | Esperat | Obtingut |
 |---|---|---|---|---|---|
-| P17 | Sortida a Internet pel router | PC-Linux | `ip route get 8.8.8.8  tracepath -n -m 3 8.8.8.8` | La ruta va via `10.3.2.1` i el primer salt és `10.3.2.1` | `8.8.8.8 via 10.3.2.1 dev enp1s0 src 10.3.2.104`. Salts: 1 `10.3.2.1` (R-N01), 2 `192.168.120.1` (NAT d'Isard), 3 `172.31.255.1` |
+| P17 | Sortida a Internet pel router | PC-Linux | `ip route get 8.8.8.8`<br>`tracepath -n -m 3 8.8.8.8` | La ruta va via `10.3.2.1` i el primer salt és `10.3.2.1` | `8.8.8.8 via 10.3.2.1 dev enp1s0 src 10.3.2.104`. Salts: 1 `10.3.2.1` (R-N01), 2 `192.168.120.1` (NAT d'Isard), 3 `172.31.255.1` |
 | P18 | NAT | W-N01 i R-N01 | `ping -c 3 8.8.8.8` i, al router, `sudo iptables -t nat -L POSTROUTING -n -v` | El comptador de `MASQUERADE` puja | 6 paquets, un per cada ping fet des de W-N01 |
 
 ![tracepath des de PC-Linux](img/proves/proves-fig04-tracepath.png)
 
-*El primer salt cap a Internet és el router.*
+*La ruta cap a Internet passa pel router, que és el primer salt.*
+
+El segon salt (`192.168.120.1`) és el gateway de la xarxa Default d'Isard, per on surt R-N01. Això confirma el recorregut complet: client → R-N01 → NAT d'Isard → Internet. El `pmtu 1446` que mostra `tracepath` és la mida màxima de paquet del camí, inferior als 1500 habituals perquè les xarxes d'Isard van encapsulades.
 
 ![Comptador NAT](img/router/fig09-nat-comptador.png)
 
@@ -177,10 +179,10 @@ Algunes proves es van fer en configurar cada servei. Aquí se'n recull igualment
 
 | ID | Prova | Des d'on | Acció | Esperat | Obtingut |
 |---|---|---|---|---|---|
-| P29 | Accés pel nom | PC-Linux (navegador) | Obrir `http://W-N01` | Es mostra l'aplicació, no la pàgina d'Apache | Mostra la pàgina principal de l'aplicació |
+| P29 | Accés pel nom | PC-Linux (navegador) | Obrir `http://W-N01` | Es mostra l'aplicació, no la pàgina d'Apache | Es mostra la pàgina principal de l'aplicació |
 | P30 | Cercador | PC-Linux (navegador) | Cercar `escola` | El llistat i el comptador de resultats canvien | El llistat només mostra els equipaments que coincideixen amb la cerca |
 | P31 | Filtres i paginació | PC-Linux (navegador) | Filtrar per un districte i passar a la pàgina 2 | El filtre es manté en canviar de pàgina | El filtre es manté en canviar de pàgina |
-| P32 | Fitxa de detall | PC-Linux (navegador) | Obrir el primer equipament del llistat | Es mostra la fitxa, amb accents correctes | És mostra la fitxa amb accents correctes |
+| P32 | Fitxa de detall | PC-Linux (navegador) | Obrir el primer equipament del llistat | Es mostra la fitxa, amb accents correctes | Fitxa d'*AA Eurofitness Edu - UBAE Centre de Formació*, amb accents correctes (`Rosselló`, `Formació`) |
 
 ![Aplicació pel nom](img/proves/proves-fig06-web-nom.png)
 
@@ -239,10 +241,10 @@ time mysql -h 10.3.2.10 -u appweb -pappweb121 equipaments -e "SELECT COUNT(*) FR
 |---|---|---|---|---|
 | P35 | Temps de resposta del web (mitjana de 5) | < 1 s | ~0.04 s| Sí |
 | P36 | DNS intern | < 50 ms | 4 ms | Sí |
-| P37 | DNS extern (primera consulta, sense memòria cau) | Informatiu | 22 ms la primera vegada | — |
+| P37 | DNS extern (primera consulta, sense memòria cau) | Informatiu | 22 ms la primera vegada, 0 ms la segona | — |
 | P38 | Consulta a MySQL des de W-N01 | < 1 s | ~0.05 s | Sí |
 
-La consulta d'un nom extern (P37) és més lenta la primera vegada perquè D-N01 l'ha de demanar a 8.8.8.8. Les següents vegades la respon de la memòria cau. Es mesura només com a informació, perquè depèn de la connexió d'Isard.
+La consulta d'un nom extern (P37) és més lenta la primera vegada perquè D-N01 l'ha de demanar a 8.8.8.8. Les següents vegades la respon de la memòria cau. Es mesura només com a informació, perquè depèn de la connexió d'Isard. La prova ho confirma: la primera consulta a `www.google.com` triga 22 ms i la segona, 0 ms.
 
 ![Rendiment del web](img/proves/proves-fig09-rendiment-web.png)
 
@@ -290,19 +292,19 @@ systemctl is-active vsftpd;  systemctl is-enabled vsftpd
 
 *Configuració de R-N01 després de reiniciar.*
 
-![Reinici dels servidors](img/proves/proves-reinici-dns-dhcp.png)
+![Reinici de D-N01](img/proves/proves-reinici-dns-dhcp.png)
 
 *Configuració de D-N01 després de reiniciar.*
 
-![Reinici dels servidors](img/proves/proves-reinici-mysql.png)
+![Reinici de B-N01](img/proves/proves-reinici-mysql.png)
 
 *Configuració de B-N01 després de reiniciar.*
 
-![Reinici dels servidors](img/proves/proves-reinici-apache.png)
+![Reinici de W-N01](img/proves/proves-reinici-apache.png)
 
 *Configuració de W-N01 després de reiniciar.*
 
-![Reinici dels servidors](img/proves/proves-reinici-vsftpd.png)
+![Reinici de F-N01](img/proves/proves-reinici-vsftpd.png)
 
 *Configuració de F-N01 després de reiniciar.*
 
@@ -334,3 +336,11 @@ S'han fet les 43 proves i totes donen el resultat esperat. Els tres criteris de 
 | Rendiment | P35–P38 | 4 | 0 |
 | Disponibilitat | P39–P43 | 5 | 0 |
 | **Total** | **43** | **43** | **0** |
+
+### Incidències detectades durant les proves
+
+| Incidència | Causa | Solució |
+|---|---|---|
+| B-N01 no podia fer ping a W-N01 | La resposta de W-N01 sortia per l'adaptador de la VPN, perquè la ruta `10.0.0.0/14` de la VPN inclou les 10.3.2.x | Ruta explícita `10.3.2.0/24 via 10.3.1.1` al netplan de W-N01 |
+| El comptador del NAT es quedava a 0 | W-N01 encara tenia la ruta per defecte per la Default | Ruta per defecte via 10.3.1.1 |
+| `tracepath` cap a 8.8.8.8 no acabava | A partir del router, la xarxa d'Isard no respon a les sondes, i l'ordre esperava salts indefinidament | Limitar la prova a 3 salts (`-m 3`) i afegir `ip route get 8.8.8.8` |
