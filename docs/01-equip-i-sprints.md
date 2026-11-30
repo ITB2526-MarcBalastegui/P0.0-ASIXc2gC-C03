@@ -1,5 +1,7 @@
 # Equip i planificació dels sprints
 
+[⬅ Tornar a l'índex](../README.md)
+
 Aquest document explica com està organitzat el treball del grup: qui fa cada part, quines tasques té cadascú amb les seves hores, el calendari, els recursos i els riscos, què s'ha fet a cada sprint i com ha evolucionat la planificació. L'estat de cada sprint es mostra amb les captures del tauler de ProofHub a l'inici i al final.
 
 ---
