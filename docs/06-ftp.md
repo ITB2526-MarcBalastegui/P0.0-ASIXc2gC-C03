@@ -14,13 +14,13 @@ La màquina s'ha creat a IsardVDI a partir de la plantilla **Ubuntu Server 24.04
 
 ### Adaptadors de xarxa
 
-| Adaptador | Xarxa d'Isard | Interfície | Ús |
-|---|---|---|---|
-| 1 | ASIXC2-ITB13 | `enp1s0` | DMZ. IP fixa 10.3.1.10/24, gateway 10.3.1.1 (R-N01) |
+| Adaptador | Xarxa d'Isard | MAC | Interfície | Ús |
+|---|---|---|---|---|
+| 1 | ASIXC2-ITB13 | 52:54:00:51:00:fe | `enp1s0` | DMZ. IP fixa 10.3.1.10/24, gateway 10.3.1.1 (R-N01) |
 
 > Durant el Sprint 1, la màquina tenia també la interfície **Default** d'Isard per instal·lar paquets abans que R-N01 funcionés. Es va treure quan el router va estar operatiu, perquè la DMZ ha de sortir a Internet a través de R-N01 i no directament per Isard; si no, el trànsit no passaria pel router i el tallafocs no serviria de res.
 
-![Paràmetres de F-N01 a Isard](img/ftp/hardware_f-n01)
+![Paràmetres de F-N01 a Isard](img/ftp/hardware_f-n01.png)
 
 *Configuració de recursos i xarxes de l'escriptori F-N01 a IsardVDI.*
 
@@ -75,7 +75,7 @@ sudo systemctl enable --now ssh
 
 ### 2.4 Configuració de xarxa (netplan)
 
-**Què fa.** Assigna a la interfície de la DMZ (`enp1s0`) la IP fixa `10.3.1.10/24` i fa que tot el trànsit surti pel router R-N01 (10.3.1.1). El DNS és D-N01 (10.3.2.20), el servidor de noms del projecte. A diferència de W-N01, F-N01 té una sola interfície: no té VPN d'administració, així que l'enrutament és directe i no cal cap regla per prioritzar rutes.
+**Què fa.** Assigna a la interfície de la DMZ la IP fixa `10.3.1.10/24` i fa que tot el trànsit surti pel router R-N01 (10.3.1.1). El DNS és D-N01 (10.3.2.20), el servidor de noms del projecte. A diferència de W-N01, F-N01 té una sola interfície: no té VPN d'administració, així que l'enrutament és directe i no cal cap regla per prioritzar rutes.
 
 **Configuració.** Fitxer `/etc/netplan/60-itb13.yaml`. Abans, s'ha desactivat la configuració de xarxa de cloud-init perquè no sobreescrigui netplan en reiniciar:
 
@@ -87,7 +87,11 @@ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-
 network:
   version: 2
   ethernets:
-    enp1s0:
+    itb13:
+      match:
+        macaddress: "52:54:00:51:00:fe"
+      dhcp4: false
+      mtu: 1446
       addresses: [10.3.1.10/24]
       routes:
         - to: default
@@ -101,8 +105,10 @@ sudo chmod 600 /etc/netplan/*.yaml
 sudo netplan try
 ```
 
-- **`enp1s0` (DMZ):** IP fixa `10.3.1.10/24`, amb la ruta per defecte via el router (10.3.1.1). Tota la sortida, tant cap a Internet com cap a la Intranet, passa per R-N01.
-- **DNS `10.3.2.20`:** el servidor DNS del projecte (D-N01), que resol els noms interns.
+- **`match: macaddress`:** la interfície s'identifica per la seva MAC i no pel nom, i dins de netplan es diu `itb13`. Quan es va treure la Default a Isard, la ITB13 va passar de dir-se `enp2s0` a `enp1s0`. Una configuració per nom hauria deixat de funcionar, però la MAC no canvia.
+- **`mtu: 1446`:** és la mida màxima de paquet de les xarxes d'Isard, que van encapsulades. Amb el valor per defecte (1500), els paquets grans es perden i ordres com `apt` es queden penjades.
+- **IP i ruta:** IP fixa `10.3.1.10/24`, amb la ruta per defecte via el router (10.3.1.1). Tota la sortida, tant cap a Internet com cap a la Intranet, passa per R-N01.
+- **DNS `10.3.2.20`:** el servidor DNS del projecte (D-N01), que resol els noms interns. Al principi era 8.8.8.8, de manera provisional, i es va canviar quan D-N01 va estar operatiu. El tallafocs de R-N01 permet el port 53 de la DMZ cap a D-N01.
 - **`netplan try`:** aplica la configuració i la desfà sola si no es confirma en 120 segons. Si un error deixa la màquina sense xarxa, es recupera sense haver de fer res.
 
 **Incidència (a W-N01).** El muntatge de la xarxa va tenir un problema al servidor web quan es van separar les interfícies: en reaprofitar el fitxer original de netplan, la interfície de sortida es va quedar sense IP i la màquina sense Internet. A F-N01 es va configurar directament amb un fitxer per a la interfície de la DMZ per evitar aquell error (detall a [W-N01, apartat 2.4](07-web.md#24-configuració-de-xarxa-netplan)).
@@ -134,8 +140,8 @@ ping -c 3 10.3.1.20
 
 A més, aquestes comprovacions ja s'han fet havent iniciat sessió com a **bchecker** (el prompt mostra `bchecker@F-N01`). Això demostra que l'usuari funciona i que pot fer servir `sudo`.
 
-![Comprovació de la configuració base](img/ftp/comprovacions_f-n01)
-![Comprovació de la xarxa](img/ftp/xarxa_f-n01)
+![Comprovació de la configuració base](img/ftp/comprovacions_f-n01.png)
+![Comprovació de la xarxa](img/ftp/xarxa_f-n01.png)
 
 *Comprovació final de la configuració base.*
 
@@ -223,6 +229,6 @@ cat /tmp/baixat.txt
 
 El fitxer baixat conté `PC-Linux` perquè s'ha pujat el `/etc/hostname` del propi client: això demostra que el fitxer ha fet el viatge sencer client → F-N01 → client.
 
-![Prova de l'FTP des del PC Linux](img/ftp/lftp-comprovacio)
+![Prova de l'FTP des del PC Linux](img/ftp/lftp-comprovacio.png)
 
 *Pujada i baixada per FTP a F-N01 des del client PC-Linux (Intranet).*
