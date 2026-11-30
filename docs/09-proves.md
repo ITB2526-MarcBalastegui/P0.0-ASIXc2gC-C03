@@ -209,7 +209,7 @@ El segon salt (`192.168.120.1`) és el gateway de la xarxa Default d'Isard, per 
 | P33 | Pujada i baixada | PC-Linux | `lftp -u bchecker 10.3.1.10`, `put`, `get` | El fitxer fa el viatge sencer | `put`: `9 bytes transferred`; el fitxer baixat conté `PC-Linux` |
 | P34 | Engabiament (chroot) | PC-Linux | `ls` a l'arrel de l'FTP | Només es veu `files` | Només es veu `files`. L'usuari no pot sortir de la seva carpeta |
 
-![Prova FTP](img/ftp/lftp-comprovacio)
+![Prova FTP](img/ftp/lftp-comprovacio.png)
 
 *Pujada i baixada per FTP des de PC-Linux.*
 
