@@ -1,4 +1,4 @@
-   # W-N01 – Servidor web
+# W-N01 – Servidor web
 
 W-N01 és el servidor web de la infraestructura. És a la DMZ perquè és un servei pensat per ser consultat des de fora, i serveix l'aplicació que mostra les dades de la base de dades de B-N01. Surt a Internet a través de R-N01, de manera que tot el seu trànsit passa pel router.
 
@@ -23,7 +23,7 @@ S'han apuntat les adreces MAC perquè dins del sistema les interfícies es diuen
 
 Al principi, la màquina també tenia la interfície Default, per poder instal·lar paquets mentre R-N01 encara no funcionava. Quan el router va estar operatiu, es va treure: la DMZ ha de sortir a Internet a través de R-N01, no directament per Isard. Si es mantingués, el trànsit no passaria pel router i el tallafocs no serviria de res. En treure-la, la ITB13 va passar de dir-se `enp2s0` a `enp1s0`.
 
-![Paràmetres de W-N01 a Isard](img/web/hardware_w-n01)
+![Paràmetres de W-N01 a Isard](img/web/hardware_w-n01.png)
 
 *Configuració de recursos i xarxes de l'escriptori W-N01 a IsardVDI.*
 
@@ -145,6 +145,7 @@ sudo sshd -T | grep -i passwordauthentication
 ssh bchecker@localhost
 ip a
 ip route
+ip route get 10.3.2.10
 curl -I http://archive.ubuntu.com
 ping -c 3 10.3.1.10
 ```
@@ -157,6 +158,7 @@ ping -c 3 10.3.1.10
 | Servei SSH | `passwordauthentication yes` i accés per SSH com a bchecker |
 | Netplan: IP | `10.3.1.20/24` a `enp1s0` |
 | Netplan: rutes | `default via 10.3.1.1` per `enp1s0` (no per la VPN) i ruta a `10.3.2.0/24` via 10.3.1.1 |
+| Ruta cap a la Intranet | `ip route get 10.3.2.10` → `via 10.3.1.1 dev enp1s0` |
 | Sortida a Internet | `curl` rep resposta HTTP de `archive.ubuntu.com` |
 | Connectivitat amb F-N01 | `ping` a 10.3.1.10 amb resposta |
 
@@ -247,13 +249,13 @@ sudo apt install -y mysql-client
 mysql -h 10.3.2.10 -u appweb -p equipaments -e "SELECT COUNT(*) FROM equipaments_educacio;"
 ```
 
-| Comprovació | Resultat esperat |
+| Comprovació | Resultat obtingut |
 |---|---|
 | Connector `pdo_mysql` | Apareix a la llista de mòduls de PHP |
 | Port 3306 de B-N01 | `succeeded` (el tallafocs de B-N01 deixa passar W-N01) |
 | Consulta amb `appweb` | `2710` registres |
 
-![Fig10](img/web/proves-connexio-bd.png)
+![Connexió de W-N01 a B-N01](img/web/proves-connexio-bd.png)
 
 *Comprovació de la connexió de W-N01 cap a la base de dades de B-N01.*
 
@@ -271,7 +273,7 @@ Aquesta versió inicial va permetre detectar diversos problemes que es van resol
 | Cada equipament apareixia repetit en diverses files | Resultats duplicats | S'agrupa per equipament (`register_id`) |
 | La columna `timetable` mostrava marcatge HTML | Text il·legible a la pàgina | Es converteix a text net abans de mostrar-lo |
 
-![Fig11](img/web/01-web-primera-versio.png)
+![Primera versió de l'aplicació](img/web/01-web-primera-versio.png)
 
 *Primera versió: taula completa sense filtres ni paginació.*
 
@@ -312,12 +314,12 @@ sudo chown root:www-data /var/www/config/db.php
 sudo chmod 640 /var/www/config/db.php
 ```
 
-Aquest fitxer **no es puja al repositori** (s'afegeix `config/` al `.gitignore`).
+Aquest fitxer **no es puja al repositori** amb la contrasenya real. Al repositori només hi ha una plantilla, `app/db.php`, amb valors d'exemple, que s'ha de copiar a `/var/www/config/db.php` i omplir al servidor.
 
 **Configuració: connexió a la base de dades.** `index.php` obre la connexió amb PDO i, si no pot, mostra un missatge genèric en lloc de l'error de MySQL, perquè un error detallat podria revelar informació de la infraestructura. L'error real es desa als registres d'Apache.
 
 ```php
-$cfg = require __DIR__ . '/../config/db.php';
+$cfg = require '/var/www/config/db.php';
 
 $pdo = new PDO(
     "mysql:host={$cfg['host']};dbname={$cfg['db']};charset=utf8mb4",
@@ -339,7 +341,7 @@ $st = $pdo->prepare("SELECT register_id, MIN(name) AS nom, ...
 $st->execute($args);
 ```
 
-El codi complet és al repositori, a `web/index.php`.
+El codi complet és al repositori, a `app/index.php`.
 
 **Configuració: desplegament.**
 
@@ -347,7 +349,7 @@ El codi complet és al repositori, a `web/index.php`.
 sudo cp index.php /var/www/html/index.php
 ```
 
-![Fig12](img/web/desplegament-fitxers.png)
+![Fitxers desplegats](img/web/desplegament-fitxers.png)
 
 *Fitxers de l'aplicació i de la configuració a W-N01.*
 
@@ -391,7 +393,7 @@ curl -s http://localhost | grep -o "Equipaments d'educació" | head -n 1
 
 Si el navegador continua mostrant la pàgina antiga, es força la recàrrega amb `Ctrl+F5`, ja que pot tenir-la a la memòria cau.
 
-![Fig13](img/web/apache-directoryindex.png)
+![DirectoryIndex d'Apache](img/web/apache-directoryindex.png)
 
 *Configuració de DirectoryIndex i comprovació amb `apache2ctl configtest` i `curl`.*
 
@@ -418,7 +420,7 @@ Si el navegador continua mostrant la pàgina antiga, es força la recàrrega amb
 
 **Comprovació.** Des del navegador d'un equip client s'obre `http://10.3.1.20` i es verifica:
 
-| Comprovació | Resultat esperat |
+| Comprovació | Resultat obtingut |
 |---|---|
 | La pàgina carrega sense escriure `/index.php` | Es mostra l'aplicació, no la d'Apache |
 | El peu de pàgina | Mostra la connexió amb B-N01 i el total d'equipaments |
@@ -427,7 +429,7 @@ Si el navegador continua mostrant la pàgina antiga, es força la recàrrega amb
 | Paginació | Es manté el filtre en canviar de pàgina |
 | Fitxa de detall | S'obre per a qualsevol equipament, inclòs el primer del llistat |
 
-**Incidència: fitxa de detall del primer equipament.** En les primeres proves, la fitxa del primer equipament no s'obria perquè el seu `register_id` tenia un caràcter invisible (BOM) heretat de la càrrega del CSV. Es va corregir a la base de dades de B-N01 (vegeu l'apartat 3.11 de la documentació de B-N01) i, des de llavors, totes les fitxes funcionen.
+**Incidència: fitxa de detall del primer equipament.** En les primeres proves, la fitxa del primer equipament no s'obria perquè el seu `register_id` tenia un caràcter invisible (BOM) heretat de la càrrega del CSV. Es va corregir a la base de dades de B-N01 (vegeu l'apartat 3.10 de la documentació de B-N01) i, des de llavors, totes les fitxes funcionen.
 
 També es poden consultar els registres d'Apache per detectar errors:
 
@@ -436,6 +438,6 @@ sudo tail -n 20 /var/log/apache2/error.log
 sudo tail -n 20 /var/log/apache2/access.log
 ```
 
-![Fig14](img/web/02-web-versio-final.png)
+![Versió definitiva de l'aplicació](img/web/02-web-versio-final.png)
 
 *Versió definitiva de l'aplicació, accedint només amb la IP de W-N01.*
