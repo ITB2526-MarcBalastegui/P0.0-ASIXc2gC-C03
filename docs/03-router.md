@@ -1,5 +1,7 @@
 # R-N01 – Router
 
+[⬅ Tornar a l'índex](../README.md)
+
 R-N01 és el router de la infraestructura. Connecta la DMZ i la Intranet entre elles i amb Internet, fa NAT perquè les màquines internes puguin sortir a l'exterior, i fa de tallafocs entre les dues xarxes. És la primera màquina que es desplega, perquè la resta depenen d'ella per tenir connectivitat.
 
 ## 1. Creació de la màquina
