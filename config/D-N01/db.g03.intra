@@ -1,0 +1,14 @@
+$TTL 3600
+@       IN  SOA  D-N01.g03.intra. admin.g03.intra. (
+                 2026110501 ; serial (AAAAMMDDnn)
+                 3600       ; refresh
+                 900        ; retry
+                 604800     ; expire
+                 300 )      ; negative cache
+@       IN  NS     D-N01.g03.intra.
+D-N01   IN  A      10.3.2.20
+R-N01   IN  A      10.3.2.1
+R       IN  CNAME  R-N01
+B-N01   IN  A      10.3.2.10
+F-N01   IN  A      10.3.1.10
+W-N01   IN  A      10.3.1.20
