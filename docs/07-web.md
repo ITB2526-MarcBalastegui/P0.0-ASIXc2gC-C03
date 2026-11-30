@@ -1,5 +1,7 @@
 # W-N01 – Servidor web
 
+[⬅ Tornar a l'índex](../README.md)
+
 W-N01 és el servidor web de la infraestructura. És a la DMZ perquè és un servei pensat per ser consultat des de fora, i serveix l'aplicació que mostra les dades de la base de dades de B-N01. Surt a Internet a través de R-N01, de manera que tot el seu trànsit passa pel router.
 
 ## 1. Creació de la màquina
