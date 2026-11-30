@@ -1,4 +1,4 @@
-# 09 – Bateria de proves
+# Bateria de proves
 
 Aquest document recull les proves que validen la infraestructura de principi a fi: que cada servei funciona, que les xarxes es comuniquen només com estableix el disseny, i que el sistema respon amb un rendiment acceptable i es recupera sol després d'un reinici. Cada prova indica des d'on es fa, l'ordre exacta, el resultat esperat, el resultat obtingut i la captura que ho demostra.
 
