@@ -37,7 +37,7 @@ sudo usermod -aG sudo bchecker
 ```
 
 - **`hostnamectl set-hostname`** canvia el nom de la màquina de forma persistent. És el nom que el DNS ha de resoldre i el que els clients veuran a la xarxa.
-- **`adduser bchecker`** crea l'usuari amb el seu directori personal i li assigna la contrasenya `bchecker121`. Els camps d'informació personal s'han deixat en blanc perquè no són necessaris. L'enunciat exigeix aquest usuari a tots els sistemes, per a la correcció.
+- **`adduser bchecker`** crea l'usuari amb el seu directori personal i li assigna la contrasenya que es comunica al professor per separat. Els camps d'informació personal s'han deixat en blanc perquè no són necessaris. L'enunciat exigeix aquest usuari a tots els sistemes, per a la correcció.
 - **`usermod -aG sudo bchecker`** afegeix l'usuari al grup `sudo`, perquè pugui administrar la màquina. L'opció `-a` (*append*) és important: sense ella, l'usuari perdria la resta de grups als quals pertany.
 
 ![Fig02](img/dns-dhcp/d-n01-fig02-hostname-adduser.png)
@@ -129,18 +129,19 @@ A més, aquestes comprovacions ja s'han fet havent iniciat sessió com a **bchec
 
 **Què fa.** Assigna automàticament la configuració de xarxa als clients de la Intranet: IP dins del rang 10.3.2.100–200, gateway 10.3.2.1 i DNS 10.3.2.20. Així els clients no necessiten configuració manual, i la configuració és la mateixa per a tothom.
 
-**Configuració.** El servei només escolta a enp1s0 (la interfície de la Intranet), perquè no ofereixi IPs a la DMZ, que va amb IP fixa. Això s'indica al fitxer /etc/default/isc-dhcp-server:
+**Configuració.** El servei només escolta a `enp1s0` (la interfície de la Intranet), perquè no ofereixi IPs a la DMZ, que va amb IP fixa. Això s'indica al fitxer `/etc/default/isc-dhcp-server`:
 
-```bash
+```
 INTERFACESv4="enp1s0"
 ```
+
 ![Fig09](img/dns-dhcp/d-n01-fig09-dhcp-interficie.png)
 
-*Fitxer de configuració d'interfície*
+*Fitxer `/etc/default/isc-dhcp-server` amb la interfície on escolta el DHCP.*
 
-El rang i les opcions es defineixen al fitxer /etc/dhcp/dhcpd.conf:
+El rang i les opcions es defineixen al fitxer `/etc/dhcp/dhcpd.conf`:
 
-```bash
+```
 authoritative;
 
 subnet 10.3.2.0 netmask 255.255.255.0 {
@@ -152,11 +153,16 @@ subnet 10.3.2.0 netmask 255.255.255.0 {
     max-lease-time 7200;
 }
 ```
+
 ![Fig10](img/dns-dhcp/d-n01-fig10-dhcpd-conf.png)
 
-*Fitxer de configuració dhcpd.conf*
+*Fitxer `dhcpd.conf` amb la declaració de la subxarxa de la Intranet.*
 
-El domini és g03.intra i no g03.local, perquè .local està reservat per a mDNS i pot donar problemes de resolució.
+- **`authoritative`:** D-N01 és el servidor DHCP oficial de la Intranet. Si un client demana una IP que no correspon a aquesta xarxa, el servidor li respon que no, i el client en demana una de nova.
+- **`range`:** les IPs que es reparteixen. Les adreces de sota (10.3.2.1–99) queden lliures per a les IPs fixes dels servidors.
+- **`option routers` i `option domain-name-servers`:** el gateway (R-N01) i el DNS (D-N01) que reben els clients.
+- **`option domain-name`:** el domini és `g03.intra` i no `g03.local`, perquè `.local` està reservat per a mDNS i pot donar problemes de resolució.
+- **`default-lease-time` i `max-lease-time`:** la concessió dura 10 minuts per defecte, i com a màxim 2 hores.
 
 Després d'editar el fitxer, es comprova la sintaxi i s'arrenca el servei:
 
@@ -164,11 +170,12 @@ Després d'editar el fitxer, es comprova la sintaxi i s'arrenca el servei:
 sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf
 sudo systemctl enable --now isc-dhcp-server
 ```
-![Fig10](img/dns-dhcp/d-n01-fig11-dhcpd-sintaxi-enable.png)
 
-*Comprovació de la sintaxi i arrencada del servei*
+![Fig11](img/dns-dhcp/d-n01-fig11-dhcpd-sintaxi-enable.png)
 
-**Comprovació.** La sortida de systemctl status ha de mostrar active (running), i el servei ha d'escoltar a enp1s0, dins de 10.3.2.0/24.
+*Comprovació de la sintaxi i arrencada del servei.*
+
+**Comprovació.** La sortida de `systemctl status` ha de mostrar `active (running)`, i el servei ha d'escoltar a `enp1s0`, dins de `10.3.2.0/24`.
 
 ```bash
 systemctl status isc-dhcp-server
@@ -178,9 +185,11 @@ systemctl status isc-dhcp-server
 
 *Estat del servei DHCP a D-N01 i interfície on escolta.*
 
+La prova amb els clients (IP rebuda i concessions al servidor) és a `08-clients.md`.
+
 ### 3.2 Servidor DNS (bind9)
 
-**Què fa.** Tradueix els noms de les màquines del projecte a IP, i són els clients els que li demanen. Té una zona directa (g03.intra, de nom a IP) i dues zones inverses (de IP a nom), una per a la DMZ i una per a la Intranet. Les consultes de noms externs (per exemple, google.com) es reenvien al DNS públic 8.8.8.8, perquè les màquines internes puguin navegar.
+**Què fa.** Tradueix els noms de les màquines del projecte a IP, i són els clients els que li fan les consultes. Té una zona directa (`g03.intra`, de nom a IP) i dues zones inverses (d'IP a nom), una per a la DMZ i una per a la Intranet. Les consultes de noms externs (per exemple, `google.com`) es reenvien al DNS públic 8.8.8.8, perquè les màquines internes puguin navegar.
 
 **Configuració.** S'instal·la bind9 i es defineixen les opcions generals, les zones i els registres.
 
@@ -190,13 +199,13 @@ sudo apt install -y bind9 bind9utils dnsutils
 sudo systemctl status bind9
 ```
 
-![FigD12](img/dns-dhcp/d-n01-fig12-bind9-install.png)
+![Fig12](img/dns-dhcp/d-n01-fig12-bind9-install.png)
 
 *Instal·lació de bind9 i estat del servei.*
 
-Opcions generals, al fitxer /etc/bind/named.conf.options. El servidor escolta a la seva IP i a localhost, accepta consultes de les dues xarxes i reenvia a 8.8.8.8:
+Opcions generals, al fitxer `/etc/bind/named.conf.options`. El servidor escolta a la seva IP i a localhost, accepta consultes de les dues xarxes i reenvia a 8.8.8.8:
 
-```bash
+```
 options {
     directory "/var/cache/bind";
     listen-on { 127.0.0.1; 10.3.2.20; };
@@ -207,13 +216,18 @@ options {
     dnssec-validation auto;
 };
 ```
-![Fig16](img/dns-dhcp/d-n01-fig16-named-options.png)
 
-*Fitxer named.conf.options editat i validat amb named-checkconf*
+![Fig13](img/dns-dhcp/d-n01-fig16-named-options.png)
 
-Zones, al fitxer /etc/bind/named.conf.local: una zona directa i dues zones inverses, perquè la DMZ (10.3.1.0/24) i la Intranet (10.3.2.0/24) tenen cadascuna la seva subxarxa:
+*Fitxer `named.conf.options` editat i validat amb `named-checkconf`.*
 
-```bash
+- **`listen-on`:** el servidor només escolta a localhost i a la seva IP de la Intranet.
+- **`allow-query` i `allow-recursion`:** només responen les consultes de les dues xarxes del projecte. Així el servidor no pot fer de resolutor obert per a qualsevol.
+- **`forwarders`:** els noms que no són del projecte es pregunten a 8.8.8.8.
+
+Zones, al fitxer `/etc/bind/named.conf.local`: una zona directa i dues zones inverses, perquè la DMZ (10.3.1.0/24) i la Intranet (10.3.2.0/24) tenen cadascuna la seva subxarxa:
+
+```
 zone "g03.intra" {
     type master;
     file "/etc/bind/db.g03.intra";
@@ -230,13 +244,13 @@ zone "1.3.10.in-addr.arpa" {
 };
 ```
 
-![Fig13](img/dns-dhcp/d-n01-fig13-named-local.png)
+![Fig14](img/dns-dhcp/d-n01-fig13-named-local.png)
 
-*Fitxer named.conf.local editat i validat amb named-checkconf.*
+*Fitxer `named.conf.local` editat i validat amb `named-checkconf`.*
 
-Registres de la zona directa, al fitxer /etc/bind/db.g03.intra. El serial s'ha d'incrementar cada vegada que es canvia el fitxer, perquè els canvis es propaguin:
+Registres de la zona directa, al fitxer `/etc/bind/db.g03.intra`. El serial s'ha d'incrementar cada vegada que es canvia el fitxer, perquè els canvis es propaguin:
 
-```bash
+```
 $TTL 3600
 @       IN  SOA  D-N01.g03.intra. admin.g03.intra. (
                  2026110501 ; serial (AAAAMMDDnn)
@@ -259,13 +273,13 @@ Validació de la zona directa:
 sudo named-checkzone g03.intra /etc/bind/db.g03.intra
 ```
 
-![FigD14](img/dns-dhcp/d-n01-fig14-zona-directa.png)
+![Fig15](img/dns-dhcp/d-n01-fig14-zona-directa.png)
 
-*Fitxer de la zona directa db.g03.intra, validat amb named-checkzone.*
+*Fitxer de la zona directa `db.g03.intra`, validat amb `named-checkzone`.*
 
-Registres de les zones inverses, als fitxers /etc/bind/db.10.3.2 (Intranet) i /etc/bind/db.10.3.1 (DMZ). Cada fitxer té el mateix encapçalament SOA i NS que la zona directa, i només canvien els PTR:
+Registres de les zones inverses, als fitxers `/etc/bind/db.10.3.2` (Intranet) i `/etc/bind/db.10.3.1` (DMZ). Cada fitxer té el mateix encapçalament SOA i NS que la zona directa, i només canvien els PTR:
 
-```bash
+```
 ; db.10.3.2 (Intranet)
 1       IN  PTR  R-N01.g03.intra.
 10      IN  PTR  B-N01.g03.intra.
@@ -284,26 +298,29 @@ sudo named-checkzone 2.3.10.in-addr.arpa /etc/bind/db.10.3.2
 sudo named-checkzone 1.3.10.in-addr.arpa /etc/bind/db.10.3.1
 ```
 
-![FigD15](img/dns-dhcp/d-n01-fig15-zona-inversa.png)
+![Fig16](img/dns-dhcp/d-n01-fig15-zona-inversa.png)
 
-*Fitxers de les zones inverses de la Intranet i la DMZ, validats amb named-checkzone.*
+*Fitxers de les zones inverses de la Intranet i la DMZ, validats amb `named-checkzone`.*
 
-Abans de reiniciar el servei, es valida la configuració completa i es reinicia bind9:
+Abans de reiniciar el servei, es valida la configuració completa:
 
 ```bash
 sudo named-checkconf
 sudo systemctl restart bind9
 sudo systemctl status bind9
 ```
-![FigD18](img/dns-dhcp/d-n01-fig18-check-status.png)
 
-Quan el DNS funciona, D-N01 deixa de fer servir el DNS temporal 8.8.8.8 del netplan i es fa servir a si mateix. Al fitxer /etc/netplan/50-cloud-init.yaml, el camp nameservers passa a 127.0.0.1, i després s'aplica amb sudo netplan apply.
+![Fig17](img/dns-dhcp/d-n01-fig18-check-status.png)
 
-![FigD17](img/dns-dhcp/d-n01-fig17-netplan-dns.png)
+*Validació de tota la configuració i estat de bind9 després de reiniciar-lo.*
+
+Quan el DNS funciona, D-N01 deixa de fer servir el DNS temporal 8.8.8.8 del netplan i es fa servir a si mateix. Al fitxer `/etc/netplan/50-cloud-init.yaml`, el camp `nameservers` passa a `127.0.0.1`, i després s'aplica amb `sudo netplan apply`.
+
+![Fig18](img/dns-dhcp/d-n01-fig17-netplan-dns.png)
 
 *Netplan amb el DNS de la màquina apuntant a 127.0.0.1.*
 
-**Comprovació.** Les consultes es fan a la IP de D-N01 (10.3.2.20) per comprovar cada part del servei: els registres directes, l'àlies, els inversos i el reenviament cap a Internet.
+**Comprovació.** Les consultes es fan a la IP de D-N01 (`10.3.2.20`) per comprovar cada part del servei: els registres directes, l'àlies, els inversos i el reenviament cap a Internet.
 
 ```bash
 dig @10.3.2.20 D-N01.g03.intra +short
@@ -313,13 +330,14 @@ dig @10.3.2.20 www.google.com +short
 ```
 
 | Consulta | Resultat obtingut |
-| --- | --- |
-| D-N01.g03.intra	| 10.3.2.20 |
-| R.g03.intra	| Àlies de R-N01.g03.intra., que resol a 10.3.2.1 |
-| -x 10.3.2.10 (PTR) | B-N01.g03.intra. |
-| www.google.com |	Diverses IPs públiques (142.251.x.x), cosa que demostra que el reenviament a 8.8.8.8 funciona. |
+|---|---|
+| `D-N01.g03.intra` | `10.3.2.20` |
+| `R.g03.intra` | Àlies de `R-N01.g03.intra.`, que resol a `10.3.2.1` |
+| `-x 10.3.2.10` (PTR) | `B-N01.g03.intra.` |
+| `www.google.com` | Diverses IPs públiques (142.251.x.x), cosa que demostra que el reenviament a 8.8.8.8 funciona |
 
+![Fig19](img/dns-dhcp/d-n01-fig16-dig-comprovacio.png)
 
-![FigD16](img/dns-dhcp/d-n01-fig16-dig-comprovacio.png)
+*Respostes de `dig` per als registres directes, l'àlies, el PTR i el reenviament cap a Internet.*
 
-*Respostes de dig per als registres directes, l'àlies, el PTR i el reenviament cap a Internet.*
+La resolució des dels clients i des de la DMZ, incloent-hi `R-N01`, és a la bateria de proves (`09-proves.md`, proves P12 a P16).
