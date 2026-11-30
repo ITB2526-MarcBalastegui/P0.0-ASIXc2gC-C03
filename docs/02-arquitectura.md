@@ -149,3 +149,12 @@ La VPN d'Isard afegeix una ruta `10.0.0.0/14`, que inclou els rangs 10.3.x.x. Un
 - **A W-N01** sí que n'hi havia. Només té connectada la DMZ. Per arribar a la Intranet (10.3.2.x), la ruta `/14` de la VPN era més específica que la ruta per defecte, i les respostes a la Intranet sortien per la VPN i es perdien. Es va detectar durant les proves finals (B-N01 no podia fer ping a W-N01) i es va solucionar amb la ruta explícita `10.3.2.0/24 via 10.3.1.1`.
 
 Per tant, qualsevol màquina de la DMZ o la Intranet que tingui adaptador VPN necessita una ruta explícita cap a l'altra xarxa interna a través del router.
+
+## Fonts
+
+- Canonical. [The Ubuntu lifecycle and release cadence](https://ubuntu.com/about/release-cycle): dates de suport d'Ubuntu 24.04 LTS.
+- Canonical. [Ubuntu Server: How to install and configure isc-dhcp-server](https://ubuntu.com/server/docs/how-to/networking/install-isc-dhcp-server/): `isc-dhcp-server` és obsolet i sense suport des d'Ubuntu 24.04; es recomana Kea o dnsmasq.
+- Canonical. [Ubuntu Server: Domain Name Service (DNS)](https://ubuntu.com/server/docs/how-to/networking/install-dns/): configuració de BIND9 a Ubuntu.
+- Canonical. [Ubuntu Server: Firewalls](https://ubuntu.com/server/docs/how-to/security/firewalls/): `ufw` com a eina per defecte per a tallafocs d'equip i `iptables` com a base.
+- ISC. [ISC DHCP Server has reached EOL](https://isc.org/blogs/isc-dhcp-eol/): fi del manteniment d'ISC DHCP (octubre de 2022) i recomanació de Kea.
+- Percona. [MySQL 8.0 End of Life Date](https://www.percona.com/blog/mysql-8-0-end-of-life-date/): fi del suport de MySQL 8.0 (abril de 2026).
