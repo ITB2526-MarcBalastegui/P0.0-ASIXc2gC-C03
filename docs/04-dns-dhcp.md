@@ -1,5 +1,7 @@
 # D-N01 – DNS i DHCP
 
+[⬅ Tornar a l'índex](../README.md)
+
 D-N01 és el servidor de noms i de configuració de xarxa de la Intranet. Ofereix el servei DHCP perquè els clients rebin IP, gateway i DNS de manera automàtica, i el servei DNS perquè totes les màquines es resolguin pel nom. Té una única interfície, a ITB14, perquè és una màquina de la Intranet.
 
 ## 1. Creació de la màquina
